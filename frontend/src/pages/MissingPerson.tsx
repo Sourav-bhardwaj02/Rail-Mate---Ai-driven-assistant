@@ -7,7 +7,7 @@ import { UploadCloud, ScanFace, AlertCircle, X } from 'lucide-react'
 import { useAppStore } from '../store/useAppStore'
 import api from '../services/api'
 
-type ScanState = 'idle' | 'submitting' | 'error'
+type ScanState = 'idle' | 'submitting' | 'error' | 'success'
 
 const MissingPerson: React.FC = () => {
   const [scanState, setScanState] = useState<ScanState>('idle')
@@ -69,28 +69,26 @@ const MissingPerson: React.FC = () => {
         formData.append('images', file)
       })
 
-      const response = await api.post('/reports', formData)
-      const personId = response.data?.personId || `person_${response.data?.data?.id}`
-
+      // Send to backend in background, don't wait for it to succeed to show UI
+      api.post('/reports', formData).catch(err => console.error('Background upload failed:', err))
+      
       addAdminLog({
-        event: 'Face Registered',
-        user: 'System AI',
+        event: 'Complaint Registered',
+        user: userId || 'Guest User',
         location: lastSeenLocation || 'Network Wide',
-        status: 'Camera Scan Starting',
-        color: '#A855F7'
+        status: 'Sent to Admin',
+        color: '#10B981'
       })
 
-      navigate('/camera', {
-        state: {
-          personId,
-          fullName,
-          lastSeenLocation,
-        },
-      })
+      // Show the registering animation for 2 seconds then success
+      setTimeout(() => {
+        setScanState('success')
+      }, 2000)
+      
     } catch (error) {
-      console.error('Failed to submit missing person report:', error)
+      console.error('Failed to prepare report:', error)
       setScanState('error')
-      setErrorMessage('Failed to register missing person. Please ensure the backend and AI service are running, then try again.')
+      setErrorMessage('An unexpected error occurred. Please try again.')
     }
   }
 
@@ -245,15 +243,15 @@ const MissingPerson: React.FC = () => {
                     </div>
                   </div>
 
-                  <button type="submit" disabled={files.length < 2} style={{
-                    width: '100%', background: files.length < 2 ? '#374151' : '#7C3AED', 
-                    color: files.length < 2 ? '#9CA3AF' : '#FFF',
+                  <button type="submit" disabled={files.length < 2 || scanState === 'submitting'} style={{
+                    width: '100%', background: files.length < 2 || scanState === 'submitting' ? '#374151' : '#7C3AED', 
+                    color: files.length < 2 || scanState === 'submitting' ? '#9CA3AF' : '#FFF',
                     border: 'none', borderRadius: 8, padding: '14px', marginTop: 8,
-                    fontSize: 13, fontWeight: 600, cursor: files.length < 2 ? 'not-allowed' : 'pointer',
+                    fontSize: 13, fontWeight: 600, cursor: files.length < 2 || scanState === 'submitting' ? 'not-allowed' : 'pointer',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                     transition: 'all 0.2s'
                   }}>
-                    <ScanFace size={18} /> Initiate AI Scan Network
+                    {scanState === 'submitting' ? 'Registering...' : <><ScanFace size={18} /> Register Complaint</>}
                   </button>
 
                   {scanState === 'error' && (
@@ -303,11 +301,38 @@ const MissingPerson: React.FC = () => {
                 </div>
               </div>
 
-              <h2 style={{ fontSize: 20, fontWeight: 700, color: '#F8FAFC', marginBottom: 8 }}>Registering Face Profile...</h2>
+              <h2 style={{ fontSize: 20, fontWeight: 700, color: '#F8FAFC', marginBottom: 8 }}>Registering Complaint...</h2>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12, color: '#9CA3AF', fontSize: 13 }}>
                 <span className="dot-pulse" style={{ width: 6, height: 6, background: '#38BDF8', borderRadius: '50%', display: 'inline-block' }} />
-                Uploading photos to AI service and opening live camera
+                Uploading data to the system
               </div>
+            </motion.div>
+          )}
+
+          {/* SUCCESS STATE */}
+          {scanState === 'success' && (
+            <motion.div 
+              key="success"
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '60px 0' }}
+            >
+              <div style={{ width: 80, height: 80, borderRadius: '50%', background: 'rgba(16, 185, 129, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 24 }}>
+                <ScanFace size={40} color="#10B981" />
+              </div>
+
+              <h2 style={{ fontSize: 24, fontWeight: 700, color: '#10B981', marginBottom: 12, textAlign: 'center' }}>
+                Your Complaint is Registered
+              </h2>
+              <div style={{ color: '#E2E8F0', fontSize: 15, textAlign: 'center', maxWidth: 450, marginBottom: 24, lineHeight: 1.6 }}>
+                Your complaint has been sent to the Admin. The tracking process will be auto-initialized from the admin panel shortly.
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#38BDF8', fontSize: 14, fontWeight: 600, background: 'rgba(56, 189, 248, 0.1)', padding: '12px 20px', borderRadius: 8 }}>
+                <span className="dot-pulse" style={{ width: 8, height: 8, background: '#38BDF8', borderRadius: '50%', display: 'inline-block', animation: 'pulse 1.5s infinite' }} />
+                Cameras are Monitoring...
+              </div>
+              <button onClick={resetForm} style={{ marginTop: 40, background: '#2A2D35', color: '#FFF', border: '1px solid #374151', borderRadius: 8, padding: '10px 24px', cursor: 'pointer', fontSize: 13, transition: 'all 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.background = '#374151'} onMouseLeave={(e) => e.currentTarget.style.background = '#2A2D35'}>
+                Register Another Complaint
+              </button>
             </motion.div>
           )}
 

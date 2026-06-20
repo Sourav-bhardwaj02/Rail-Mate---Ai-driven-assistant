@@ -14,9 +14,14 @@ export const pool = new Pool({
   },
 });
 
+pool.on("error", (err) => {
+  console.error("Unexpected error on idle client", err);
+});
+
 pool.connect()
-  .then(() => {
+  .then((client) => {
     console.log("✅ PostgreSQL Connected");
+    client.release();
   })
   .catch((err: unknown) => {
     console.error("❌ Database Connection Error:", err);

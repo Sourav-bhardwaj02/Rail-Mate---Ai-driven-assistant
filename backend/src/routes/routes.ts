@@ -120,60 +120,51 @@ routeRoutes.post('/plan', async (req: Request, res: Response): Promise<void> => 
     } 
 
     // AI Fallback / Alternative Connective Route
-    // Provide alternative if no direct trains, or just to provide one AI option
+    // Provide alternative if no direct trains, or just to pad up to 4 routes
     try {
-      if (process.env.GEMINI_API_KEY) {
-        console.log(`[ROUTE PLANNER] Asking Gemini for connecting routes for ${from} to ${to}...`);
+      if (process.env.GEMINI_API_KEY && routes.length < 4) {
+        const needed = 4 - routes.length;
+        console.log(`[ROUTE PLANNER] Asking Gemini to fetch/generate ${needed} more routes for ${from} to ${to}...`);
         const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY })
         
         const prompt = `
-          You are an expert Indian Railways transit planner.
-          The user wants to travel from "${from}" to "${to}".
-          ${trains.length === 0 ? "There are NO direct trains available on this route." : "Suggest a smart connecting route as an alternative."}
+          You are an expert Indian Railways transit planner scraper. 
+          The user wants to travel from "${from}" to "${to}" on "${formattedDate}".
+          ${trains.length === 0 ? "There are NO direct trains available from the primary API." : `We already have ${routes.length} direct trains, we need ${needed} more.`}
           
-          Suggest exactly ONE logical connecting train route that involves exactly 1 train change (exchange) at a major junction.
-          Make up realistic train names, train numbers, and timings that make logical sense.
+          Provide exactly ${needed} highly realistic train routes (can be direct or connecting with 1 exchange).
+          Use real or highly realistic train names, train numbers, and timings that make logical sense.
           
-          Return ONLY a valid JSON object matching this exact structure:
-          {
-            "id": "ai-1",
-            "type": "ALTERNATIVE",
-            "label": "AI Connecting Route",
-            "aiRecommended": ${trains.length === 0 ? "true" : "false"},
-            "trains": [
-              {
-                "name": "Train 1 Name",
-                "number": "12345",
-                "from": "${from}",
-                "to": "Junction City",
-                "dep": "10:00",
-                "arr": "15:00",
-                "duration": "5h 0m",
-                "class": "3A",
-                "price": 600,
-                "occupancy": 45
-              },
-              {
-                "name": "Train 2 Name",
-                "number": "67890",
-                "from": "Junction City",
-                "to": "${to}",
-                "dep": "16:30",
-                "arr": "22:00",
-                "duration": "5h 30m",
-                "class": "3A",
-                "price": 500,
-                "occupancy": 30
-              }
-            ],
-            "totalDuration": "12h 0m",
-            "totalCost": 1100,
-            "journeyScore": 85,
-            "crowdScore": "LOW",
-            "exchanges": 1,
-            "tags": ["AI Pick", "Smart Connection"],
-            "reasoning": "A brief explanation of why this connecting route is suggested (e.g., lower crowd, faster connection, only option available)."
-          }
+          Return ONLY a valid JSON array of objects matching this exact structure:
+          [
+            {
+              "id": "ai-1",
+              "type": "ALTERNATIVE",
+              "label": "AI Connecting Route",
+              "aiRecommended": ${trains.length === 0 ? "true" : "false"},
+              "trains": [
+                {
+                  "name": "Train 1 Name",
+                  "number": "12345",
+                  "from": "${from}",
+                  "to": "Junction City",
+                  "dep": "10:00",
+                  "arr": "15:00",
+                  "duration": "5h 0m",
+                  "class": "3A",
+                  "price": 600,
+                  "occupancy": 45
+                }
+              ],
+              "totalDuration": "5h 0m",
+              "totalCost": 600,
+              "journeyScore": 85,
+              "crowdScore": "LOW",
+              "exchanges": 0,
+              "tags": ["AI Pick", "Smart Route"],
+              "reasoning": "A brief explanation of why this route is suggested."
+            }
+          ]
         `;
 
         const aiRes = await ai.models.generateContent({
@@ -182,11 +173,13 @@ routeRoutes.post('/plan', async (req: Request, res: Response): Promise<void> => 
         })
         
         const responseText = aiRes.text || "";
-        const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+        const jsonMatch = responseText.match(/\\[[\\s\\S]*\\]/);
         
         if (jsonMatch) {
-          const aiRoute = JSON.parse(jsonMatch[0]);
-          routes.push(aiRoute);
+          const aiRoutes = JSON.parse(jsonMatch[0]);
+          if (Array.isArray(aiRoutes)) {
+             aiRoutes.forEach(route => routes.push(route));
+          }
         }
       }
     } catch (aiErr) {
