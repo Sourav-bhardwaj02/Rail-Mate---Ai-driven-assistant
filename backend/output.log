@@ -1,0 +1,58 @@
+
+> railmate-backend@1.0.0 dev
+> nodemon --exec ts-node --transpile-only src/index.ts
+
+[33m[nodemon] 3.1.14[39m
+[33m[nodemon] to restart at any time, enter `rs`[39m
+[33m[nodemon] watching path(s): *.*[39m
+[33m[nodemon] watching extensions: ts,json[39m
+[32m[nodemon] starting `ts-node --transpile-only src/index.ts`[39m
+◇ injected env (18) from .env // tip: ⌘ multiple files { path: ['.env.local', '.env'] }
+◇ injected env (0) from .env // tip: ◈ secrets for agents [www.dotenvx.com]
+process.env.CORS_ORIGINS = http://localhost:5173,http://localhost:3000
+CORS_ORIGINS = [ 'http://localhost:5173', 'http://localhost:3000' ]
+🚀 Backend running on http://localhost:5000
+✅ PostgreSQL Connected
+[ROUTE PLANNER] Querying RapidAPI: MAS -> JAT on 25-06-2026
+[ROUTE PLANNER] Asking Gemini for connecting routes for Chennai Central to Jammu Tawi...
+/home/sourav/Desktop/Rail-Mate/backend/node_modules/pg/lib/client.js:193
+      const error = this._ending ? new Error('Connection terminated') : new Error('Connection terminated unexpectedly')
+                                                                        ^
+Error: Connection terminated unexpectedly
+    at Connection.<anonymous> (/home/sourav/Desktop/Rail-Mate/backend/node_modules/pg/lib/client.js:193:73)
+    at Object.onceWrapper (node:events:632:28)
+    at Connection.emit (node:events:518:28)
+    at Connection.emit (node:domain:489:12)
+    at Socket.<anonymous> (/home/sourav/Desktop/Rail-Mate/backend/node_modules/pg/lib/connection.js:61:12)
+    at Socket.emit (node:events:530:35)
+    at Socket.emit (node:domain:489:12)
+    at TCP.<anonymous> (node:net:346:12)
+[31m[nodemon] app crashed - waiting for file changes before starting...[39m
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `ts-node --transpile-only src/index.ts`[39m
+◇ injected env (18) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (0) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+process.env.CORS_ORIGINS = http://localhost:5173,http://localhost:3000
+CORS_ORIGINS = [ 'http://localhost:5173', 'http://localhost:3000' ]
+🚀 Backend running on http://localhost:5000
+✅ PostgreSQL Connected
+[ROUTE PLANNER] Querying RapidAPI: HWH -> SBC on 25-06-2026
+[ROUTE PLANNER] Asking Gemini for connecting routes for Kolkata to Bangalore City...
+[SOS ALERT] SECURITY at GPS: 28.6098, 76.9880
+[SOS EMAIL SKIPPED] EMAIL_USER / EMAIL_PASS not set in .env
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `ts-node --transpile-only src/index.ts`[39m
+◇ injected env (18) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+◇ injected env (0) from .env // tip: ⌘ override existing { override: true }
+process.env.CORS_ORIGINS = http://localhost:5173,http://localhost:3000
+CORS_ORIGINS = [ 'http://localhost:5173', 'http://localhost:3000' ]
+🚀 Backend running on http://localhost:5000
+✅ PostgreSQL Connected
+[32m[nodemon] restarting due to changes...[39m
+[32m[nodemon] starting `ts-node --transpile-only src/index.ts`[39m
+◇ injected env (18) from .env // tip: ⌁ auth for agents [www.vestauth.com]
+◇ injected env (0) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+process.env.CORS_ORIGINS = http://localhost:5173,http://localhost:3000
+CORS_ORIGINS = [ 'http://localhost:5173', 'http://localhost:3000' ]
+🚀 Backend running on http://localhost:5000
+✅ PostgreSQL Connected
